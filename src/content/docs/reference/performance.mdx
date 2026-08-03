@@ -384,6 +384,32 @@ println!("Write count: {}", execution.write_count());
 println!("Skip count: {}", execution.skip_count());
 ```
 
+### Reading the per-phase breakdown
+
+Every chunk-oriented step logs where its time went:
+
+```text
+Step 'load-postgres' 42.3s — read 18.1s (43%) | process 2.4s (6%) | write 21.1s (50%) | flush 0.7s (2%)
+```
+
+The same numbers are available programmatically:
+
+```rust title="reading step metrics"
+let job = JobBuilder::new().start(&step).build();
+job.run()?;
+
+let metrics = job.get_step_execution("load-postgres").unwrap();
+println!("{}", metrics.phase_summary());
+println!("read: {:?}", metrics.read_duration);
+```
+
+Percentages are relative to the step's total duration. The four phases do not sum
+to 100% — the remainder is framework overhead, and a large remainder is itself
+worth investigating.
+
+Timing is recorded once per chunk, not once per item, so the overhead stays
+negligible even on multi-million-row jobs.
+
 ### Profiling with Criterion
 
 ```toml

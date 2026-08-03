@@ -46,6 +46,11 @@ pub type ItemWriterResult = Result<(), BatchError>;
 | `flush()` | After each write | Flush buffers to ensure data persistence |
 | `close()` | After all writes | Release resources and finalize output |
 
+`close()` is where file-based writers guarantee durability. `CsvItemWriter`,
+`JsonItemWriter` and `XmlItemWriter` all flush buffered data there. If you
+implement a custom buffered `ItemWriter`, flush in `close()` — do not rely on
+`Drop`, which cannot report an I/O error.
+
 ## Available Implementations
 
 Spring Batch RS provides 9 built-in writer implementations:
