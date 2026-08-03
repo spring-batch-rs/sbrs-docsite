@@ -386,7 +386,9 @@ println!("Skip count: {}", execution.skip_count());
 
 ### Reading the per-phase breakdown
 
-Every chunk-oriented step logs where its time went:
+Every chunk-oriented step logs where its time went. This is an `info!` record, so it
+only appears if a logger is initialised at info level or below (for example
+`RUST_LOG=info` with `env_logger`):
 
 ```text
 Step 'load-postgres' 42.3s — read 18.1s (43%) | process 2.4s (6%) | write 21.1s (50%) | flush 0.7s (2%)
@@ -403,9 +405,13 @@ println!("{}", metrics.phase_summary());
 println!("read: {:?}", metrics.read_duration);
 ```
 
-Percentages are relative to the step's total duration. The four phases do not sum
-to 100% — the remainder is framework overhead, and a large remainder is itself
-worth investigating.
+Percentages are relative to the step's total duration. The four phases do not sum to
+100%. The remainder covers the writer's `open()` and `close()` — which is where the CSV,
+JSON and XML writers perform their final flush — the teardown of each processed chunk, and
+the framework's own bookkeeping. A large remainder is itself worth investigating.
+
+Only chunk-oriented steps populate these fields. On a tasklet step every phase reads
+`0.0s (0%)`.
 
 Timing is recorded once per chunk, not once per item, so the overhead stays
 negligible even on multi-million-row jobs.
