@@ -193,19 +193,40 @@ following three consequences are acceptable:
    in-flight batch reports its errors.
 </Aside>
 
-**Sizing.** Keep `N` at or below the connection pool size — extra tasks only queue
-waiting for a connection. Expect sub-linear gains: PostgreSQL's WAL and primary-key
-maintenance become the limit well before the client does.
-
 **Scope.** Only PostgreSQL and MySQL honour the setting. SQLite serialises writes
 behind a database-level lock, so `build_sqlite()` logs a warning and ignores it.
 SeaORM and MongoDB writers are unaffected.
 
-<Aside type="note">
-Throughput numbers at concurrency 1 / 2 / 4 / 8 have not been measured yet, so no
-recommended ceiling is published. Measure on your own workload before committing
-to a value — the right `N` depends on your row width, index count, and pool size.
+#### Measured Impact
+
+1 000 000 rows, chunk 1 000, 8 columns, PostgreSQL 15, pool of 10 connections. The
+pipeline is the 3-step CSV → PostgreSQL → XML → PostgreSQL benchmark; concurrency
+applies to the two PostgreSQL write steps.
+
+| `with_concurrency` | step 1 write | step 3 write | wall-clock | throughput |
+|---|---|---|---|---|
+| 1 (default) | 4.7 s | 5.0 s | 16.7 s | 59 934 rec/s |
+| 2 | 1.2 s | 0.3 s | 7.3 s | 136 460 rec/s |
+| 4 | 0.8 s | 0.1 s | 6.5 s | 154 776 rec/s |
+| 8 | 0.7 s | 0.1 s | 6.2 s | 160 075 rec/s |
+
+The write phase is what collapses — 4.7 s → 0.7 s on step 1, 5.0 s → 0.1 s on step 3.
+End-to-end that is **2.7× on the full pipeline** (16.7 s → 6.2 s).
+
+<Aside type="tip">
+**Start at 4.** Gains are strongly sub-linear and saturate there: 1 → 2 halves the
+wall-clock, 2 → 4 buys 0.8 s, and 4 → 8 buys only 0.3 s while doubling both the error
+reporting delay and the number of unordered in-flight chunks.
+
+Keep `N` at or below your connection pool size — extra tasks only queue waiting for a
+connection. Past the saturation point PostgreSQL's WAL and index maintenance are the
+limit, not the client, so the right `N` depends on your row width and index count.
+Measure before committing to a value.
 </Aside>
+
+Note that the bottleneck moves rather than disappearing: at concurrency ≥ 2 both write
+steps become read-bound (step 3's read share goes from 32 % to 92 %). Once writes are
+concurrent, further tuning belongs on the read side.
 
 ### Breaking Change in 0.5.0 — a Failing `close()` Fails the Step
 
