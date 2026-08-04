@@ -134,6 +134,26 @@ let reader = RdbcItemReaderBuilder::<Product>::new()
     .build_postgres();
 ```
 
+### Database Writer (RDBC)
+
+```rust
+use spring_batch_rs::item::rdbc::RdbcItemWriterBuilder;
+
+let writer = RdbcItemWriterBuilder::<Product>::new()
+    .postgres(&pool)
+    .table("products")
+    .column("id", |p: &Product| p.id.into())
+    .column("name", |p: &Product| p.name.as_str().into())
+    .column("price", |p: &Product| p.price.into())
+    .build_postgres();
+```
+
+Writes are sequential by default. `.with_concurrency(N)` allows up to `N` chunk
+INSERTs in flight at once on PostgreSQL and MySQL — opt-in, because it drops
+write ordering and delays write errors by up to `N` chunks. SQLite ignores it
+and logs a warning. See the
+[Performance Tuning Guide](/reference/performance/#concurrent-chunk-writes).
+
 ## Custom Readers & Writers
 
 You can create custom implementations by implementing the respective traits:

@@ -159,6 +159,68 @@ let step = StepBuilder::new("bulk-insert")
     .build();
 ```
 
+### Concurrent Chunk Writes
+
+By default each `write` call completes its INSERT before returning, so the write
+phase is a queue of one. `with_concurrency(N)` lets up to `N` chunk INSERTs be in
+flight at once over the connection pool.
+
+```rust
+let writer = RdbcItemWriterBuilder::<Record>::new()
+    .postgres(&pool)
+    .table("target_table")
+    .column("field1", |r: &Record| r.field1.as_str().into())
+    .column("field2", |r: &Record| r.field2.as_str().into())
+    .with_concurrency(4)  // up to 4 chunk INSERTs in flight
+    .build_postgres();
+```
+
+```bash
+cargo run --example benchmark_csv_postgres_xml --features csv,xml,rdbc-postgres
+```
+
+<Aside type="caution">
+**This is opt-in, and it changes observable behaviour.** Enable it only if the
+following three consequences are acceptable:
+
+1. **Ordering is not preserved.** Chunks are no longer written in the order they
+   were read. Anything relying on insertion order — a serial primary key
+   matching read order, for instance — will break.
+2. **Errors are delayed by up to N chunks.** A failing write surfaces on a later
+   `write` call, or at `close()`, not on the call that dispatched it. `skip_limit`
+   therefore applies with that same delay.
+3. **A failing `close()` now fails the step** (see below). This is how the final
+   in-flight batch reports its errors.
+</Aside>
+
+**Sizing.** Keep `N` at or below the connection pool size — extra tasks only queue
+waiting for a connection. Expect sub-linear gains: PostgreSQL's WAL and primary-key
+maintenance become the limit well before the client does.
+
+**Scope.** Only PostgreSQL and MySQL honour the setting. SQLite serialises writes
+behind a database-level lock, so `build_sqlite()` logs a warning and ignores it.
+SeaORM and MongoDB writers are unaffected.
+
+<Aside type="note">
+Throughput numbers at concurrency 1 / 2 / 4 / 8 have not been measured yet, so no
+recommended ceiling is published. Measure on your own workload before committing
+to a value — the right `N` depends on your row width, index count, and pool size.
+</Aside>
+
+### Breaking Change in 0.5.0 — a Failing `close()` Fails the Step
+
+Before 0.5.0, an error from `ItemWriter::close()` was logged as a warning and
+discarded, so a step could report `Success` after its final flush had failed.
+As of 0.5.0 a failing `close()` sets `StepStatus::WriteError` and the step
+returns `Err`.
+
+This is what makes concurrent writes safe: the last in-flight batch learns its
+fate only at `close()`, and a swallowed error there would mean silent data loss.
+`open()` is unchanged and keeps its non-fatal handling.
+
+If a job of yours previously passed with a close error, it will now fail — that
+failure was always real, it was just not reported.
+
 ### Index Optimization
 
 <Aside type="caution">
