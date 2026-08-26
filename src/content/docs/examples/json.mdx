@@ -31,7 +31,7 @@ serde = { version = "1.0", features = ["derive"] }
 
 ```rust
 use spring_batch_rs::{
-    core::{step::StepBuilder, item::PassThroughProcessor},
+    core::step::StepBuilder,
     item::json::JsonItemReaderBuilder,
     item::logger::LoggerWriter,
 };
@@ -51,12 +51,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let writer = LoggerWriterBuilder::<User>::new().build();
 
-    let processor = PassThroughProcessor::<User>::new();
-
     let step = StepBuilder::new("read-json")
         .chunk::<User, User>(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -148,7 +145,7 @@ Convert CSV data to JSON format:
 
 ```rust
 use spring_batch_rs::{
-    core::{job::JobBuilder, step::StepBuilder, item::PassThroughProcessor},
+    core::{job::JobBuilder, step::StepBuilder},
     item::{
         csv::CsvItemReaderBuilder,
         json::JsonItemWriterBuilder,
@@ -174,12 +171,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .pretty_formatter(true)
         .from_path("products.json")?;
 
-    let processor = PassThroughProcessor::<Product>::new();
-
     let step = StepBuilder::new("csv-to-json")
         .chunk::<Product, Product>(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -265,7 +259,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Nested Objects
 
 ```rust
-use spring_batch_rs::core::item::PassThroughProcessor;
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 struct Address {
@@ -292,12 +285,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .pretty_formatter(true)
         .from_path("processed_customers.json")?;
 
-    let processor = PassThroughProcessor::<Customer>::new();
-
     let step = StepBuilder::new("process-customers")
         .chunk::<Customer, Customer>(20)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -501,10 +491,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Create test data using the fake data generator:
 
 ```rust
-use spring_batch_rs::{
-    item::fake::person_reader::{PersonReaderBuilder, Person},
-    core::item::PassThroughProcessor,
-};
+use spring_batch_rs::item::fake::person_reader::{PersonReaderBuilder, Person};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let reader = PersonReaderBuilder::new()
@@ -515,12 +502,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .pretty_formatter(true)
         .from_path("fake_persons.json")?;
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("generate-fake-data")
         .chunk::<Person, Person>(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 

@@ -256,7 +256,6 @@ let composite = CompositeItemWriterBuilder::new(logger_writer)
 let step = StepBuilder::new("fan-out-products")
     .chunk::<Product, Product>(10)
     .reader(&reader)
-    .processor(&PassThroughProcessor::<Product>::new())
     .writer(&composite)
     .build();
 ```

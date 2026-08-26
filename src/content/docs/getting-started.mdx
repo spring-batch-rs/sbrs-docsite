@@ -42,7 +42,7 @@ Create a simple CSV to JSON converter:
 
 ```rust title="src/main.rs"
 use spring_batch_rs::{
-    core::{job::JobBuilder, step::StepBuilder, item::PassThroughProcessor},
+    core::{job::JobBuilder, step::StepBuilder},
     item::{csv::CsvItemReaderBuilder, json::JsonItemWriterBuilder},
     BatchError,
 };
@@ -74,14 +74,10 @@ fn main() -> Result<(), BatchError> {
         .pretty_formatter(true)
         .from_path("products.json");
 
-    // Create processor (pass-through in this case)
-    let processor = PassThroughProcessor::<Product>::new();
-
-    // Build the step
+    // Build the step (no processor needed: Product -> Product unchanged)
     let step = StepBuilder::new("csv-to-json-step")
         .chunk(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 

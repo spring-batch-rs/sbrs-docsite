@@ -19,7 +19,7 @@ This page provides comprehensive examples for working with CSV files using Sprin
 
 ```rust
 use spring_batch_rs::{
-    core::{job::JobBuilder, step::StepBuilder, item::PassThroughProcessor},
+    core::{job::JobBuilder, step::StepBuilder},
     item::csv::CsvItemReaderBuilder,
     BatchError,
 };
@@ -45,12 +45,9 @@ fn main() -> Result<(), BatchError> {
         .log_level(log::Level::Info)
         .build();
 
-    let processor = PassThroughProcessor::<Product>::new();
-
     let step = StepBuilder::new("read-csv")
         .chunk(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -99,7 +96,7 @@ let writer = CsvItemWriterBuilder::new()
 
 ```rust
 use spring_batch_rs::{
-    core::{job::JobBuilder, step::StepBuilder, item::PassThroughProcessor},
+    core::{job::JobBuilder, step::StepBuilder},
     item::{
         csv::CsvItemReaderBuilder,
         json::JsonItemWriterBuilder,
@@ -131,12 +128,9 @@ fn main() -> Result<(), BatchError> {
         .pretty_formatter(true)
         .from_path("products.json")?;
 
-    let processor = PassThroughProcessor::<Product>::new();
-
     let step = StepBuilder::new("csv-to-json")
         .chunk(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 

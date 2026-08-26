@@ -31,7 +31,7 @@ serde = { version = "1.0", features = ["derive"] }
 
 ```rust
 use spring_batch_rs::{
-    core::{step::StepBuilder, item::PassThroughProcessor},
+    core::step::StepBuilder,
     item::xml::XmlItemReaderBuilder,
     item::logger::LoggerWriter,
 };
@@ -55,12 +55,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .from_path("books.xml")?;
 
     let writer = LoggerWriterBuilder::<Vehicle>::new().build();
-    let processor = PassThroughProcessor::<Book>::new();
-
     let step = StepBuilder::new("read-xml")
         .chunk::<Book, Book>(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -271,7 +268,7 @@ Convert XML to JSON format:
 
 ```rust
 use spring_batch_rs::{
-    core::{job::JobBuilder, step::StepBuilder, item::PassThroughProcessor},
+    core::{job::JobBuilder, step::StepBuilder},
     item::{
         xml::XmlItemReaderBuilder,
         json::JsonItemWriterBuilder,
@@ -287,12 +284,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .pretty_formatter(true)
         .from_path("vehicles.json")?;
 
-    let processor = PassThroughProcessor::<Vehicle>::new();
-
     let step = StepBuilder::new("xml-to-json")
         .chunk::<Vehicle, Vehicle>(50)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -312,7 +306,7 @@ Convert CSV to XML format:
 ```rust
 use spring_batch_rs::{
     item::csv::CsvItemReaderBuilder,
-    core::item::PassThroughProcessor,
+    core::{job::JobBuilder, step::StepBuilder},
 };
 use serde::{Deserialize, Serialize};
 
@@ -337,12 +331,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .item_tag("employee")
         .from_path("employees.xml")?;
 
-    let processor = PassThroughProcessor::<Employee>::new();
-
     let step = StepBuilder::new("csv-to-xml")
         .chunk::<Employee, Employee>(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 

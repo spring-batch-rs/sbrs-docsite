@@ -52,22 +52,25 @@ pub type ItemProcessorResult<O> = Result<Option<O>, BatchError>;
 
 ---
 
-## Built-in Processor
+## No Processor Needed
 
-### PassThroughProcessor
-
-A zero-cost, no-allocation processor that passes items through without transformation.
+`.processor(...)` is optional on `ChunkOrientedStepBuilder`: when the reader's output
+type and the writer's input type are the same, just omit the call and the step
+passes items through unchanged, with no allocation.
 
 ```rust
-use spring_batch_rs::core::item::PassThroughProcessor;
+use spring_batch_rs::core::step::StepBuilder;
 
-struct Product {
-    id: u32,
-    name: String,
-}
-
-let processor = PassThroughProcessor::<Product>::new();
+// No transformation needed: Product -> Product
+let step = StepBuilder::new("copy-products")
+    .chunk::<Product, Product>(100)
+    .reader(&reader)
+    .writer(&writer)
+    .build();
 ```
+
+If the reader and writer types differ and you don't call `.processor(...)`, this
+fails to compile — there is no runtime type mismatch to discover mid-job.
 
 **Use when:**
 - You don't need transformation

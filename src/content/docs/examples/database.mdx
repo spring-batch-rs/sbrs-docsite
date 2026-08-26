@@ -55,7 +55,7 @@ Add database features to your `Cargo.toml`:
 
 ```rust
 use spring_batch_rs::{
-    core::{step::{StepBuilder, StepExecution}, item::PassThroughProcessor},
+    core::step::{StepBuilder, StepExecution},
     item::{
         rdbc::RdbcItemReaderBuilder,
         logger::LoggerWriter,
@@ -87,13 +87,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create writer and processor
     let writer = LoggerWriterBuilder::<Person>::new().build();
-    let processor = PassThroughProcessor::<Person>::new();
-
     // Build and execute step
     let step = StepBuilder::new("read-postgres")
         .chunk::<Person, Person>(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -113,7 +110,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```rust
 use spring_batch_rs::item::rdbc::RdbcItemWriterBuilder;
 use spring_batch_rs::item::csv::CsvItemReaderBuilder;
-use spring_batch_rs::core::item::PassThroughProcessor;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -134,12 +130,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .column("birth_date", |p: &Person| p.birth_date.as_str().into())
         .build_postgres();
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("csv-to-postgres")
         .chunk::<Person, Person>(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -172,7 +165,6 @@ let reader = RdbcItemReaderBuilder::<Person>::new()
 
 ```rust
 use sqlx::MySqlPool;
-use spring_batch_rs::core::item::PassThroughProcessor;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -185,12 +177,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build_mysql();
 
     let writer = LoggerWriterBuilder::<Person>::new().build();
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("read-mysql")
         .chunk::<Person, Person>(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -205,7 +194,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ```rust
 use spring_batch_rs::item::rdbc::RdbcItemWriterBuilder;
-use spring_batch_rs::core::item::PassThroughProcessor;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -224,12 +212,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .column("birth_date", |p: &Person| p.birth_date.as_str().into())
         .build_mysql();
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("csv-to-mysql")
         .chunk::<Person, Person>(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -245,7 +230,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ```rust
 use sqlx::SqlitePool;
-use spring_batch_rs::core::item::PassThroughProcessor;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -259,12 +243,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let writer = LoggerWriterBuilder::<Person>::new().build();
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("read-sqlite")
         .chunk::<Person, Person>(10)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -276,7 +257,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ```rust
 use spring_batch_rs::item::rdbc::RdbcItemWriterBuilder;
-use spring_batch_rs::core::item::PassThroughProcessor;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -294,12 +274,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .column("birth_date", |p: &Person| p.birth_date.as_str().into())
         .build_sqlite();
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("json-to-sqlite")
         .chunk::<Person, Person>(100)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -337,12 +314,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .column("birth_date", |p: &Person| p.birth_date.as_str().into())
         .build_mysql();
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("pg-to-mysql")
         .chunk::<Person, Person>(500)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -535,12 +509,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .pretty_formatter(true)
         .from_path("persons_export.json")?;
 
-    let processor = PassThroughProcessor::<Person>::new();
-
     let step = StepBuilder::new("export-to-json")
         .chunk::<Person, Person>(500)
         .reader(&reader)
-        .processor(&processor)
         .writer(&writer)
         .build();
 
@@ -555,12 +526,9 @@ let writer = CsvItemWriterBuilder::new()
     .has_headers(true)
     .from_path("persons_export.csv")?;
 
-let processor = PassThroughProcessor::<Person>::new();
-
 let step = StepBuilder::new("export-to-csv")
     .chunk::<Person, Person>(500)
     .reader(&reader)
-    .processor(&processor)
     .writer(&writer)
     .build();
 ```
