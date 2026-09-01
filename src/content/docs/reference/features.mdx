@@ -36,7 +36,7 @@ These features are always included and require no feature flags:
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["csv"] }
+spring-batch-rs = { version = "0.4", features = ["csv"] }
 ```
 
 **Provides:**
@@ -57,7 +57,7 @@ spring-batch-rs = { version = "0.1", features = ["csv"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["json"] }
+spring-batch-rs = { version = "0.4", features = ["json"] }
 ```
 
 **Provides:**
@@ -78,7 +78,7 @@ spring-batch-rs = { version = "0.1", features = ["json"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["xml"] }
+spring-batch-rs = { version = "0.4", features = ["xml"] }
 ```
 
 **Provides:**
@@ -102,7 +102,7 @@ spring-batch-rs = { version = "0.1", features = ["xml"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["rdbc-postgres"] }
+spring-batch-rs = { version = "0.4", features = ["rdbc-postgres"] }
 sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres"] }
 ```
 
@@ -125,7 +125,7 @@ sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["rdbc-mysql"] }
+spring-batch-rs = { version = "0.4", features = ["rdbc-mysql"] }
 sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "mysql"] }
 ```
 
@@ -148,7 +148,7 @@ sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "mysql"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["rdbc-sqlite"] }
+spring-batch-rs = { version = "0.4", features = ["rdbc-sqlite"] }
 sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "sqlite"] }
 ```
 
@@ -173,7 +173,7 @@ sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "sqlite"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["mongodb"] }
+spring-batch-rs = { version = "0.4", features = ["mongodb"] }
 mongodb = "2.8"
 ```
 
@@ -198,7 +198,7 @@ mongodb = "2.8"
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["orm"] }
+spring-batch-rs = { version = "0.4", features = ["orm"] }
 sea-orm = { version = "0.12", features = ["sqlx-postgres", "runtime-tokio-native-tls"] }
 ```
 
@@ -222,7 +222,7 @@ sea-orm = { version = "0.12", features = ["sqlx-postgres", "runtime-tokio-native
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["zip"] }
+spring-batch-rs = { version = "0.4", features = ["zip"] }
 ```
 
 **Provides:**
@@ -248,7 +248,7 @@ spring-batch-rs = { version = "0.1", features = ["zip"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["ftp"] }
+spring-batch-rs = { version = "0.4", features = ["ftp"] }
 ```
 
 **Provides:**
@@ -274,7 +274,7 @@ spring-batch-rs = { version = "0.1", features = ["ftp"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["s3"] }
+spring-batch-rs = { version = "0.4", features = ["s3"] }
 ```
 
 **Provides:**
@@ -306,7 +306,7 @@ spring-batch-rs = { version = "0.1", features = ["s3"] }
 
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["fake"] }
+spring-batch-rs = { version = "0.4", features = ["fake"] }
 ```
 
 **Provides:**
@@ -433,13 +433,13 @@ fn check_features() {
 **Before:**
 ```toml
 [dependencies]
-spring-batch-rs = "0.1"
+spring-batch-rs = "0.4"
 ```
 
 **After:**
 ```toml
 [dependencies]
-spring-batch-rs = { version = "0.1", features = ["csv", "json", "rdbc-postgres"] }
+spring-batch-rs = { version = "0.4", features = ["csv", "json", "rdbc-postgres"] }
 sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres"] }
 ```
 

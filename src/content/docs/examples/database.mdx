@@ -21,7 +21,7 @@ Add database features to your `Cargo.toml`:
   <TabItem label="PostgreSQL">
     ```toml
     [dependencies]
-    spring-batch-rs = { version = "0.1", features = ["rdbc-postgres"] }
+    spring-batch-rs = { version = "0.4", features = ["rdbc-postgres"] }
     sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres"] }
     tokio = { version = "1", features = ["full"] }
     serde = { version = "1.0", features = ["derive"] }
@@ -30,7 +30,7 @@ Add database features to your `Cargo.toml`:
   <TabItem label="MySQL">
     ```toml
     [dependencies]
-    spring-batch-rs = { version = "0.1", features = ["rdbc-mysql"] }
+    spring-batch-rs = { version = "0.4", features = ["rdbc-mysql"] }
     sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "mysql"] }
     tokio = { version = "1", features = ["full"] }
     serde = { version = "1.0", features = ["derive"] }
@@ -39,7 +39,7 @@ Add database features to your `Cargo.toml`:
   <TabItem label="SQLite">
     ```toml
     [dependencies]
-    spring-batch-rs = { version = "0.1", features = ["rdbc-sqlite"] }
+    spring-batch-rs = { version = "0.4", features = ["rdbc-sqlite"] }
     sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "sqlite"] }
     tokio = { version = "1", features = ["full"] }
     serde = { version = "1.0", features = ["derive"] }
